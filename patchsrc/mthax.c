@@ -1,10 +1,10 @@
-/* mthax: replace the iPad 5 SPI personality with the full SE 1 N69 profile.
+/* mthax: replace the iPad 5 SPI personality with the full 6s Plus N66 profile.
  * Usage: mthax input-kernel output-kernel
  * Build: cc -std=c11 -O2 -Wall -Wextra -Werror mthax.c -o mthax
  * Single source, standard C/POSIX only; no libxml2 or project files needed.
- * Profile transcribed from the local SE 15.8.8 AppleMultitouchSPIN69 metadata.
+ * Profile transcribed from the local 6s Plus 15.8.8 AppleMultitouchSPIN66 metadata.
  * No donor argument, fixed kernel offsets, UUID checks or executable changes.
- * This selects C1F57,5; it does not supply external mtprops/firmware files.
+ * This selects C1F5C,1 / C1F5C,2; it does not supply external mtprops/firmware files.
  */
 #define _POSIX_C_SOURCE 200809L
 #include <stdio.h>
@@ -179,29 +179,60 @@ static void validate_refs(Node *n) {
 }
 static void free_node(Node *n){while(n){Node *next=n->next;free_node(n->children);Attr *a=n->attrs;while(a){Attr *next_a=a->next;free(a->name);free(a->value);free(a);a=next_a;}free(n->name);free(n);n=next;}}
 
-static const char se_profile[] =
+static const char n66_profile[] =
     "<dict>"
-    "<key>AppleMultitouchSPI - C1,N69</key><dict>"
+    "<key>AppleMultitouchSPI - C1,N66</key><dict>"
+    "<key>IOClass</key><string>AppleMultitouchN1SPI</string>"
+    "<key>fll-mval-addr</key><integer size=\"64\">0x10003060</integer>"
+    "<key>parser-type</key><integer size=\"64\">0x1</integer>"
+    "<key>touch-size-id</key><integer size=\"64\">0x2</integer>"
+    "<key>IOProviderClass</key><string>AppleARMSPIDevice</string>"
+    "<key>ExtendedMaxDigitizerPressureValue</key><integer size=\"64\">0x258</integer>"
+    "<key>mt-merge-personality</key><string>C1F5C,1</string>"
+    "<key>cal-dl-addr</key><integer size=\"64\">0x10009000</integer>"
+    "<key>HIDServiceSupport</key><true/>"
+    "<key>IONameMatch</key><array><string>multi-touch,n66</string></array>"
     "<key>IOCFPlugInTypes</key><dict>"
     "<key>0516B563-B15B-11DA-96EB-0014519758EF</key><string>AppleMultitouchSPI.kext/PlugIns/MultitouchHID.plugin</string></dict>"
-    "<key>CFBundleIdentifier</key><string>com.apple.driver.AppleMultitouchSPI</string>"
-    "<key>IOClass</key><string>AppleMultitouchN1SPI</string>"
-    "<key>IOProviderClass</key><string>AppleARMSPIDevice</string>"
-    "<key>fll-mval</key><integer size=\"64\">0x17d3</integer>"
     "<key>clk32-clock-enable-addr</key><integer size=\"64\">0x10003518</integer>"
-    "<key>fw-execute-addr</key><integer size=\"64\">0x10003400</integer>"
-    "<key>cal-dl-addr</key><integer size=\"64\">0x10009000</integer>"
-    "<key>IONameMatch</key><array><string>multi-touch,n69</string></array>"
-    "<key>fll-mval-addr</key><integer size=\"64\">0x10003060</integer>"
-    "<key>mt-merge-personality</key><string>C1F57,5</string>"
-    "<key>reset-deassert-delay</key><integer size=\"64\">0xf</integer>"
-    "<key>touch-size-id</key><integer size=\"64\">0x2</integer>"
-    "<key>parser-type</key><integer size=\"64\">0x1</integer>"
-    "<key>prox-cal-addr</key><integer size=\"64\">0x10009600</integer>"
-    "<key>HIDServiceSupport</key><true/>"
-    "<key>power-ana-enable-delay-us</key><integer size=\"64\">0x1f4</integer>"
+    "<key>MinDigitizerPressureValue</key><integer size=\"64\">0x0</integer>"
+    "<key>clk32-clock-enable-val</key><integer size=\"64\">0x1</integer>"
+    "<key>fll-mval</key><integer size=\"64\">0x17d3</integer>"
     "<key>ref-clk-div-val</key><integer size=\"64\">0x2</integer>"
-    "<key>clk32-clock-enable-val</key><integer size=\"64\">0x1</integer></dict></dict>";
+    "<key>CFBundleIdentifier</key><string>com.apple.driver.AppleMultitouchSPI</string>"
+    "<key>ForceSupported</key><true/>"
+    "<key>prox-cal-addr</key><integer size=\"64\">0x10009600</integer>"
+    "<key>AccurateMaxDigitizerPressureValue</key><integer size=\"64\">0x190</integer>"
+    "<key>reset-deassert-delay</key><integer size=\"64\">0xf</integer>"
+    "<key>Z2Compliant</key><true/>"
+    "<key>inter-packet-delay-us</key><integer size=\"64\">0x7d</integer>"
+    "<key>fw-execute-addr</key><integer size=\"64\">0x10003400</integer></dict>"
+    "<key>AppleMultitouchSPI - C1,N66,2</key><dict>"
+    "<key>IOClass</key><string>AppleMultitouchN1SPI</string>"
+    "<key>fll-mval-addr</key><integer size=\"64\">0x10003060</integer>"
+    "<key>parser-type</key><integer size=\"64\">0x1</integer>"
+    "<key>touch-size-id</key><integer size=\"64\">0x2</integer>"
+    "<key>IOProviderClass</key><string>AppleARMSPIDevice</string>"
+    "<key>ExtendedMaxDigitizerPressureValue</key><integer size=\"64\">0x258</integer>"
+    "<key>mt-merge-personality</key><string>C1F5C,2</string>"
+    "<key>cal-dl-addr</key><integer size=\"64\">0x10009000</integer>"
+    "<key>HIDServiceSupport</key><true/>"
+    "<key>IONameMatch</key><array><string>multi-touch,n66,2</string></array>"
+    "<key>IOCFPlugInTypes</key><dict>"
+    "<key>0516B563-B15B-11DA-96EB-0014519758EF</key><string>AppleMultitouchSPI.kext/PlugIns/MultitouchHID.plugin</string></dict>"
+    "<key>clk32-clock-enable-addr</key><integer size=\"64\">0x10003518</integer>"
+    "<key>MinDigitizerPressureValue</key><integer size=\"64\">0x0</integer>"
+    "<key>clk32-clock-enable-val</key><integer size=\"64\">0x1</integer>"
+    "<key>fll-mval</key><integer size=\"64\">0x17d3</integer>"
+    "<key>ref-clk-div-val</key><integer size=\"64\">0x2</integer>"
+    "<key>CFBundleIdentifier</key><string>com.apple.driver.AppleMultitouchSPI</string>"
+    "<key>ForceSupported</key><true/>"
+    "<key>prox-cal-addr</key><integer size=\"64\">0x10009600</integer>"
+    "<key>AccurateMaxDigitizerPressureValue</key><integer size=\"64\">0x190</integer>"
+    "<key>reset-deassert-delay</key><integer size=\"64\">0xf</integer>"
+    "<key>Z2Compliant</key><true/>"
+    "<key>inter-packet-delay-us</key><integer size=\"64\">0x7d</integer>"
+    "<key>fw-execute-addr</key><integer size=\"64\">0x10003400</integer></dict></dict>";
 
 int main(int argc,char **argv) {
     if(argc!=3) {fprintf(stderr,"Usage: %s <input-kernel> <output-kernel>\n",argv[0]);return 2;}
@@ -246,31 +277,38 @@ int main(int argc,char **argv) {
     for(Node *entry=array->children;entry;entry=entry->next) {
         Node *id=field(entry,"CFBundleIdentifier",xml);
         if(!string_is(id,"com.apple.driver.AppleMultitouchSPIC1F15",xml) &&
-           !string_is(id,"com.apple.driver.AppleMultitouchSPIN69",xml))continue;
+           !string_is(id,"com.apple.driver.AppleMultitouchSPIN66",xml))continue;
         Node *p=field(entry,"IOKitPersonalities",xml);if(!p)die("missing SPI personalities");
         /* Don't replace a reference shared by another entry. */
         if(p->ref)die("shared personality container unsupported");
         Node *a=field(p,"AppleMultitouchSPI - C1,J72",xml);
-        Node *b=field(p,"AppleMultitouchSPI - C1,N69",xml);
-        if((!a && !b) || (a && b))die("unexpected SPI personality names");
-        Node *value=resolved(a?a:b);
-        if(!string_is(field(value,"IOClass",xml),"AppleMultitouchN1SPI",xml) ||
-           !string_is(field(value,"IOProviderClass",xml),"AppleARMSPIDevice",xml))die("unsupported SPI driver class");
+        Node *b1=field(p,"AppleMultitouchSPI - C1,N66",xml);
+        Node *b2=field(p,"AppleMultitouchSPI - C1,N66,2",xml);
         unsigned keys=0;for(Node *n=p->children;n;n=n->next)if(tag(n,"key"))keys++;
-        if(keys!=1)die("additional SPI personalities require review");
+        if(a && !b1 && !b2 && keys==1) {
+            Node *value=resolved(a);
+            if(!string_is(field(value,"IOClass",xml),"AppleMultitouchN1SPI",xml) ||
+               !string_is(field(value,"IOProviderClass",xml),"AppleARMSPIDevice",xml))die("unsupported SPI driver class");
+        } else if(!a && b1 && b2 && keys==2) {
+            Node *v1=resolved(b1),*v2=resolved(b2);
+            if(!string_is(field(v1,"IOClass",xml),"AppleMultitouchN1SPI",xml) ||
+               !string_is(field(v1,"IOProviderClass",xml),"AppleARMSPIDevice",xml) ||
+               !string_is(field(v2,"IOClass",xml),"AppleMultitouchN1SPI",xml) ||
+               !string_is(field(v2,"IOProviderClass",xml),"AppleARMSPIDevice",xml))die("unsupported SPI driver class");
+        } else die("unexpected SPI personality names");
         personality=p;candidates++;
     }
-    if(candidates!=1)die("missing or ambiguous J72/N69 SPI personality");
+    if(candidates!=1)die("missing or ambiguous J72/N66 SPI personality");
     Buffer output={alloc((size_t)capacity),0,(size_t)capacity-1};
     append(&output,xml,document->start);
-    emit(&output,document,personality,xml,se_profile,sizeof(se_profile)-1);
+    emit(&output,document,personality,xml,n66_profile,sizeof(n66_profile)-1);
     append(&output,xml+document->end,xml_len-document->end);
     memset(data+pi,0,(size_t)capacity);memcpy(data+pi,output.s,output.len);
     int fd=open(argv[2],O_WRONLY|O_CREAT|O_EXCL,0644);if(fd<0)die("output must be a new writable path");
     f=fdopen(fd,"wb");if(!f) {close(fd);unlink(argv[2]);die("cannot open output stream");}
     if(fwrite(data,1,len,f)!=len) {fclose(f);unlink(argv[2]);die("output write failed");}
     if(fclose(f)) {unlink(argv[2]);die("output close failed");}
-    printf("Installed full SE N69 SPI personality: C1F57,5, size-id=2, FLL=0x17d3, analog delay=500us, ref divisor=2.\n");
+    printf("Installed full 6s Plus N66 SPI personalities: C1F5C,1 / C1F5C,2, size-id=2, FLL=0x17d3, ref divisor=2.\n");
     printf("Output: %s (%zu bytes, unchanged size). External mtprops/firmware are still required.\n",argv[2],len);
     free(output.s);free(ids);free_node(document);free(data);return 0;
 }
