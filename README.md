@@ -1,9 +1,7 @@
-# iphonese-ios16
-iOS 16.1, on a 4-inch iPhone!
+# iphone6splus-ios16 (adapted from iphonese-ios16)
+iOS 16.1 on iPhone 6s Plus (`iPhone8,2`, `N66AP`/`N66mAP`)!
 
-And no, this is not for iPhone 5S.
-
-This creates a custom iOS 16 restore IPSW for iPhone SE 1st generation for tether upgrading unofficially.
+This creates a custom iOS 16.1 restore IPSW for iPhone 6s Plus for tether upgrading unofficially.
 
 # Requirements
 
@@ -17,9 +15,9 @@ Common sense
 
 # IPSWs needed
 
-[iPhone SE 15.8.8 IPSW](https://updates.cdn-apple.com/2025FallFCS/fullrestores/122-77321/C113B49D-5014-4DEA-9C43-9AA3D772355B/iPhone_4.0_64bit_15.8.8_19H422_Restore.ipsw)
+iPhone 6s Plus 15.8.8 IPSW (`iPhone_5.5_15.8.8_19H422_Restore.ipsw`)
 
-[iPhone 8 16.1 IPSW](https://updates.cdn-apple.com/2022FallFCS/fullrestores/012-93302/55AD63F9-AC84-4990-8CD8-4025CE5454DE/iPhone_4.7_P3_16.1_20B82_Restore.ipsw)
+iPhone 8 Plus 16.1 IPSW (`iPhone_5.5_P3_16.1_20B82_Restore.ipsw`)
 
 [iPad 5 16.1 IPSW](https://updates.cdn-apple.com/2022FallFCS/fullrestores/012-93170/0E98AA01-052C-470B-9A14-7D610C1A97C6/iPad_64bit_TouchID_ASTC_16.1_20B82_Restore.ipsw)
 
@@ -54,4 +52,4 @@ Assuming all IPSWs are present, here is the usage!
 
 This is an incomplete project, and still has issues. Do not try this on a main device. Proof Of Concept.
 
-After `iPhone_4.0_64bit_16.1_20B82_Restore.ipsw` is created, tether restore this with [turdus merula](https://sep.lol).
+After `iPhone_5.5_16.1_20B82_Restore.ipsw` is created, tether restore this with [turdus merula](https://sep.lol).

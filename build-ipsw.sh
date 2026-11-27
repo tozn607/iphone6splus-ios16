@@ -12,7 +12,7 @@ rm -rf "tmp2"
 rm -rf "tmp3"
 set -euo pipefail
 
-echo "iPhone SE 1 IPSW builder for iOS 16.1"
+echo "iPhone 6s Plus IPSW builder for iOS 16.1"
 
 # Bootstrap the tools used by this builder.
 setup_tools() (
@@ -78,64 +78,60 @@ setup_tools() (
 
 setup_tools
 
-if [[ ! -f iPhone_4.7_P3_16.1_20B82_Restore.ipsw ]]; then
-	echo "iPhone 8 iOS 16.1 IPSW does not exist in the script directory!"
+if [[ ! -f iPhone_5.5_P3_16.1_20B82_Restore.ipsw ]]; then
+	echo "iPhone 8 Plus iOS 16.1 IPSW does not exist in the script directory!"
 	exit 1
 elif [[ ! -f iPad_64bit_TouchID_ASTC_16.1_20B82_Restore.ipsw ]]; then
 	echo "iPad 5 iOS 16.1 IPSW does not exist in the script directory!"
 	exit 1
-elif [[ ! -f iPhone_4.0_64bit_15.8.8_19H422_Restore.ipsw ]]; then
-	echo "iPhone SE iOS 15.8.8 IPSW does not exist in the script directory!"
+elif [[ ! -f iPhone_5.5_15.8.8_19H422_Restore.ipsw ]]; then
+	echo "iPhone 6s Plus iOS 15.8.8 IPSW does not exist in the script directory!"
 	exit 1
 fi
 
-SE_IPSW="iPhone_4.0_64bit_15.8.8_19H422_Restore.ipsw"
+N66_IPSW="iPhone_5.5_15.8.8_19H422_Restore.ipsw"
 IPAD_IPSW="iPad_64bit_TouchID_ASTC_16.1_20B82_Restore.ipsw"
-IPHONE_IPSW="iPhone_4.7_P3_16.1_20B82_Restore.ipsw"
+IPHONE_IPSW="iPhone_5.5_P3_16.1_20B82_Restore.ipsw"
 
-if [[ -f iPhone_4.0_64bit_16.1_20B82_Restore.ipsw ]]; then
-	echo "Custom iPhone SE iOS 16.1 IPSW already exists"
+if [[ -f iPhone_5.5_16.1_20B82_Restore.ipsw ]]; then
+	echo "Custom iPhone 6s Plus iOS 16.1 IPSW already exists"
 	echo "Tether restore this IPSW with turdus merula: https://sep.lol"
 	exit 0
 else
 	echo "Custom restore IPSW does not exist, creating a new one"
 fi
 
-unzip $SE_IPSW -d tmp1
+unzip $N66_IPSW -d tmp1
 unzip $IPHONE_IPSW -d tmp2
-rm -rf tmp2/078-65022-105.dmg
+rm -rf tmp2/078-64957-105.dmg
 mkdir -p work
-./bin/img4 -i tmp2/Firmware/078-65562-105.dmg.trustcache -o work/trustcache.raw
+./bin/img4 -i tmp2/Firmware/078-65633-104.dmg.trustcache -o work/trustcache.raw
 curl -L -o work/template.dmg https://github.com/pwnerblu/extra-resources-ipad1/releases/download/1.0/template.dmg
 hdiutil resize -size 11500m work/template.dmg
-hdiutil attach tmp1/098-68807-067.dmg -mountpoint rootfs15
-hdiutil attach tmp2/078-65562-105.dmg -mountpoint rootfs16base
+hdiutil attach tmp1/098-68819-067.dmg -mountpoint rootfs15
+hdiutil attach tmp2/078-65633-104.dmg -mountpoint rootfs16base
 sudo hdiutil attach work/template.dmg -mountpoint rootfs16
 sudo diskutil enableOwnership rootfs16
 sudo mount -urw rootfs16
 sudo rsync -a rootfs16base/ rootfs16
 hdiutil detach rootfs16base
-rm -rf tmp2/078-65562-105.dmg
-sudo find rootfs15 -iregex '.*n69.*' -type f -exec /bin/sh -c 'dirname="$(echo "{}" | sed -E '\''s|^rootfs15(/.+)/.+$|\1|'\'')"; filename="$(echo "{}" | sed -E '\''s|rootfs15/.+/(.+)$|\1|'\'')"; mkdir -p "rootfs16/${dirname}"; cp -anv "{}" "rootfs16/${dirname}/${filename}";' \;
+rm -rf tmp2/078-65633-104.dmg
+sudo find rootfs15 -iregex '.*n66.*' -type f -exec /bin/sh -c 'dirname="$(echo "{}" | sed -E '\''s|^rootfs15(/.+)/.+$|\1|'\'')"; filename="$(echo "{}" | sed -E '\''s|rootfs15/.+/(.+)$|\1|'\'')"; mkdir -p "rootfs16/${dirname}"; cp -anv "{}" "rootfs16/${dirname}/${filename}";' \;
 sudo cp -av rootfs15/usr/share/firmware/wifi/* rootfs16/System/Library/DriverExtensions/com.apple.DriverKit-AppleBCMWLAN.dext/Firmware
 hdiutil detach rootfs15
-rm -rf tmp1/098-68807-067.dmg
+rm -rf tmp1/098-68819-067.dmg
 
-# Replace only the poster provider override; preserve the SE's other jetsam limits.
+# Replace only the poster provider override; preserve the 6s Plus's other jetsam limits.
 jetsam_dir="rootfs16/System/Library/LaunchDaemons"
 poster_provider_key='Version4.Extension.Override.com\.apple\.posterkit\.provider'
 poster_provider_limits=$(plutil -extract "$poster_provider_key" xml1 -expect dictionary -o - \
-    "$jetsam_dir/com.apple.jetsamproperties.D20.plist")
-for model in N69 N69u; do
+    "$jetsam_dir/com.apple.jetsamproperties.D21.plist")
+for model in N66 N66m; do
     sudo plutil -replace "$poster_provider_key" -xml "$poster_provider_limits" \
         "$jetsam_dir/com.apple.jetsamproperties.$model.plist"
 done
 
-# Change the screen-class filter without renaming bundles or animation assets.
-wallpaper_dir="rootfs16/Library/Wallpaper/Collections"
-sudo plutil -replace logicalScreenClass -string '320w-568h@2x~iphone' \
-    "$wallpaper_dir/iOS_16~iphone.wallpaperCollection/Wallpapers/7400.WWDC_2022-375w-667h@2x~iphone.wallpaper/Wallpaper.plist" \
-    "$wallpaper_dir/Clownfish~iphone.wallpaperCollection/Wallpapers/7420.Clownfish-375w-667h@2x~iphone.wallpaper/Wallpaper.plist"
+# iPhone 8 Plus 16.1 natively ships 414w-736h@3x~iphone wallpaper assets, matching 6s Plus.
 
 ./bin/ldid -e rootfs16/System/Library/DriverExtensions/com.apple.DriverKit-AppleBCMWLAN.dext/com.apple.DriverKit-AppleBCMWLAN > work/ents.plist
 ./bin/wlanhax rootfs16/System/Library/DriverExtensions/com.apple.DriverKit-AppleBCMWLAN.dext/com.apple.DriverKit-AppleBCMWLAN work/dext.patch
@@ -156,10 +152,10 @@ hdiutil attach tmp3/078-64804-105.dmg -mountpoint cryptexOS
 hdiutil attach tmp3/078-64825-107.dmg -mountpoint cryptexApp
 # Hm alright. Let's prep some kernel patching here.
 ./bin/img4 -i tmp3/kernelcache.release.ipad6f -o work/kernel.raw
-./bin/img4 -i tmp1/kernelcache.release.iphone8b -o work/kernel-SE.raw
+./bin/img4 -i tmp1/kernelcache.release.n66 -o work/kernel-N66.raw
 ./bin/pmuhax work/kernel.raw work/kernel.patch
-./bin/kextport work/kernel.patch work/kernel-SE.raw work/kernel.patch2
-python3 patchsrc/audioport.py work/kernel.patch2 work/kernel-SE.raw work/kernel.patch2a
+./bin/kextport work/kernel.patch work/kernel-N66.raw work/kernel.patch2
+python3 patchsrc/audioport.py work/kernel.patch2 work/kernel-N66.raw work/kernel.patch2a
 ./bin/mthax work/kernel.patch2a work/kernel.patch3
 ./bin/Kernel64Patcher work/kernel.patch3 work/kernel.patch4 -e -h
 # KPlooshFinder was the runtime AMFI bypass for the modified shared cache.
@@ -169,7 +165,7 @@ python3 patchsrc/audioport.py work/kernel.patch2 work/kernel-SE.raw work/kernel.
 #./bin/KPlooshFinder work/kernel.patch4 work/kernel.patch5
 ./bin/kerneldiff2 work/kernel.raw work/kernel.patch4 work/kernel.diff
 #./bin/kerneldiff2 work/kernel.raw work/kernel.patch5 work/kernel.diff2
-./bin/img4 -i tmp3/kernelcache.release.ipad6f -o tmp1/kernelcache.release.iphone8b -T krnl -P work/kernel.diff
+./bin/img4 -i tmp3/kernelcache.release.ipad6f -o tmp1/kernelcache.release.n66 -T krnl -P work/kernel.diff
 #./bin/img4 -i tmp3/kernelcache.release.ipad6f -o tmp1/kernelcache.release.iphone8c -T krnl -P work/kernel.diff2
 # Done with that. Can now prep Cryptex
 sudo rm -rf rootfs16/System/Cryptexes/OS
@@ -185,7 +181,7 @@ hdiutil detach cryptexApp
 sudo cp -av rootfs16ipad/System/Library/PrivateFrameworks/H6ISPServices.framework rootfs16/System/Library/PrivateFrameworks
 sudo cp -av rootfs16ipad/System/Library/Extensions/AGXMetalA9.bundle rootfs16/System/Library/Extensions
 
-for model in N69 N69u; do
+for model in N66 N66m; do
     camera_config="rootfs16/System/Library/PrivateFrameworks/CMCapture.framework/$model"
     camera_setup="$camera_config/CameraSetup.plist"
     vis_config=TuningParameters.Common.VideoStabilization
@@ -251,7 +247,7 @@ fi
 : > work/trust_candidates.list
 sudo find rootfs16/System/Library/PrivateFrameworks/H6ISPServices.framework -type f >> work/trust_candidates.list
 sudo find rootfs16/System/Library/Extensions/AGXMetalA9.bundle -type f >> work/trust_candidates.list
-sudo find rootfs16 -iregex '.*n69.*' -type f >> work/trust_candidates.list
+sudo find rootfs16 -iregex '.*n66.*' -type f >> work/trust_candidates.list
 echo rootfs16/System/Library/DriverExtensions/com.apple.DriverKit-AppleBCMWLAN.dext/com.apple.DriverKit-AppleBCMWLAN >> work/trust_candidates.list
 echo rootfs16/usr/libexec/backboardd >> work/trust_candidates.list
 
@@ -280,15 +276,15 @@ fi
     -H work/dyld11.cdhash \
     -H work/dyld13.cdhash
 
-./bin/img4 -i work/trustcache.raw -o tmp1/Firmware/098-68807-067.dmg.trustcache -A -T trst
+./bin/img4 -i work/trustcache.raw -o tmp1/Firmware/098-68819-067.dmg.trustcache -A -T trst
 # All done with the iPad stuff.
 hdiutil detach rootfs16
-hdiutil convert -format ULFO -o tmp1/098-68807-067.dmg work/template.dmg
+hdiutil convert -format ULFO -o tmp1/098-68819-067.dmg work/template.dmg
 rm -rf work/template.dmg
-asr imagescan --source tmp1/098-68807-067.dmg
-# Patch restore ramdisk and prep restores, copy iPad 5 SEPfw
-cp -v tmp3/Firmware/all_flash/sep-firmware.j72t.RELEASE.im4p tmp1/Firmware/all_flash/sep-firmware.n69.RELEASE.im4p
-cp -v tmp3/Firmware/all_flash/sep-firmware.j72s.RELEASE.im4p tmp1/Firmware/all_flash/sep-firmware.n69u.RELEASE.im4p
+asr imagescan --source tmp1/098-68819-067.dmg
+# Patch restore ramdisk and prep restores, copy iPad 5 SEPfw (n66=s8000->j72s, n66m=s8003->j72t)
+cp -v tmp3/Firmware/all_flash/sep-firmware.j72s.RELEASE.im4p tmp1/Firmware/all_flash/sep-firmware.n66.RELEASE.im4p
+cp -v tmp3/Firmware/all_flash/sep-firmware.j72t.RELEASE.im4p tmp1/Firmware/all_flash/sep-firmware.n66m.RELEASE.im4p
 ./bin/img4 -i tmp3/078-64668-109.dmg -o work/ramdisk.raw
 rm -rf tmp3
 # bbupdate fix
@@ -308,19 +304,19 @@ rm -rf tmp3
 ./bin/apfs-tool work/ramdisk.raw chmod 755 usr/local/bin/restored_external
 ./bin/img4 -i work/ramdisk.raw -o tmp1/098-68700-067.dmg -A -T rdsk
 # Finish up!
-./bin/img4 -i tmp1/Firmware/all_flash/iBoot.n69.RELEASE.im4p -o work/iBoot.dec -k ad86b28172e561c8694035de80e93ba2d4fa9cc3dcb390afeaa991dcb4310103ddfe49b69d5edad2d3989585d73c74b2
-./bin/img4 -i tmp1/Firmware/all_flash/iBoot.n69u.RELEASE.im4p -o work/iBoot-n69u.dec -k b35d235c6677fb5553c1eca51207a8be6b3930cddbf2296a488cae37e5f00bfefaed17eb241114d5fed913267ea12a29
-./bin/iBootpatch2 -R -i work/iBoot.dec -o work/iBoot.patch
-./bin/iBootpatch2 -R -i work/iBoot-n69u.dec -o work/iBoot-n69u.patch
-./bin/img4 -i work/iBoot.patch -o tmp1/Firmware/all_flash/iBoot.n69.RELEASE.im4p -A -T ibot
-./bin/img4 -i work/iBoot-n69u.patch -o tmp1/Firmware/all_flash/iBoot.n69u.RELEASE.im4p -A -T ibot
+./bin/img4 -i tmp1/Firmware/all_flash/iBoot.n66.RELEASE.im4p -o work/iBoot-n66.dec -k f0b707909d366d044c07a350803a6b6b7a625eb74d16a59f3ff4229cf65d82bcdbb712ad3963548dbd6583abded281e8
+./bin/img4 -i tmp1/Firmware/all_flash/iBoot.n66m.RELEASE.im4p -o work/iBoot-n66m.dec -k 3e7e24652e757f824a3cce74af37f5bfa40879d9a2212a9643b2d1a91750e16849c2d8700c2f43d5d39b44a8a0083797
+./bin/iBootpatch2 -R -i work/iBoot-n66.dec -o work/iBoot-n66.patch
+./bin/iBootpatch2 -R -i work/iBoot-n66m.dec -o work/iBoot-n66m.patch
+./bin/img4 -i work/iBoot-n66.patch -o tmp1/Firmware/all_flash/iBoot.n66.RELEASE.im4p -A -T ibot
+./bin/img4 -i work/iBoot-n66m.patch -o tmp1/Firmware/all_flash/iBoot.n66m.RELEASE.im4p -A -T ibot
 rm -rf work
 sudo plutil -replace ProductBuildVersion -string 20B82 tmp1/BuildManifest.plist
 sudo plutil -replace ProductVersion -string 16.1 tmp1/BuildManifest.plist
 #sudo plutil -replace BuildIdentities.0.Manifest.KernelCache.Info.Path -string kernelcache.release.iphone8c tmp1/BuildManifest.plist
 #sudo plutil -replace BuildIdentities.1.Manifest.KernelCache.Info.Path -string kernelcache.release.iphone8c tmp1/BuildManifest.plist
 cd tmp1 
-zip -0 -r ../iPhone_4.0_64bit_16.1_20B82_Restore.ipsw *
+zip -0 -r ../iPhone_5.5_16.1_20B82_Restore.ipsw *
 cd ..
 rm -rf "tmp1"
 echo "Restore bundle is created. You can restore it via turdus merula (https://sep.lol)"
