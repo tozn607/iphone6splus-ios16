@@ -1,8 +1,8 @@
-/* SE1 BBUpdater model compatibility patch, iOS 16.1 restore userspace.
+/* 6s Plus BBUpdater model compatibility patch, iOS 16.1 restore userspace.
  * cc -std=c11 -O2 -Wall -Wextra -Wpedantic bbupatch.c -o bbupatch
  * ./bbupatch input-libTelephonyUtilDynamic.dylib output.dylib
  * No donor, UUID gate, fixed file offsets, or runtime addresses.
- * Experimental: N69AP/N69uAP -> existing J72s product/radio/vendor profile.
+ * Experimental: N66AP/N66mAP -> existing J128 product/radio/vendor profile (Mav13).
  * Code signature becomes stale; signing/trust is a separate deployment step.
  */
 #define _POSIX_C_SOURCE 200809L
@@ -61,11 +61,11 @@ static const Word fallback[]={
  PAGE(9),W(0xb900513f),PAGE(9),W(0xb900553f),PAGE(9),W(0xb900593f),W(0xb900a11f),
  {0x14000000,0xfc000000}
 };
-/* J72s product=57, adjacent J72t product=68, shared radio=1 path. */
+/* J99a (product=33) followed by J128 (product=38, radio=2, vendor=1). */
 static const Word profile[]={
- PAGE(8),W(0x52800729),{0x14000000,0xfc000000},
- PAGE(8),W(0x52800889),W(0xb9005109),PAGE(8),W(0x52800029),W(0xb9005509),
- PAGE(8),{0x14000000,0xfc000000}
+ PAGE(8),W(0x52800429),{0x14000000,0xfc000000},
+ PAGE(8),W(0x528004c9),W(0xb9005109),PAGE(8),W(0x52800049),
+ {0x14000000,0xfc000000}
 };
 static const Word vendor_end[]={
  W(0xb9005909),W(0x911383ff),W(0xa9457bfd),W(0xa9444ff4),
@@ -150,16 +150,17 @@ int main(int argc,char **argv) {
  }
  if(p!=end||idok!=1||!text.size||!code.size||code.off%4||code.size%4)die("unsupported Mach-O layout");
  size_t f=match(code,fallback,N(fallback),"unknown-model fallback");
- size_t prof=match(code,profile,N(profile),"J72s profile");
+ size_t prof=match(code,profile,N(profile),"J128 profile");
  size_t ve=match(code,vendor_end,N(vendor_end),"vendor store and epilogue");
  size_t site=f+12*4;
  /* Validate original control flow and all shared output globals. */
  if(branch_target(u32(f+12),va(code,f+12),19,5)!=va(code,site))die("fallback comparison target mismatch");
- if(branch_target(u32(prof+8),va(code,prof+8),26,0)!=va(code,prof+20))die("J72s branch mismatch");
- if(branch_target(u32(prof+40),va(code,prof+40),26,0)!=va(code,ve))die("vendor branch mismatch");
+ uint64_t r2_target=branch_target(u32(prof+32),va(code,prof+32),26,0);
+ size_t r2_off=fileoff(code,r2_target);
+ if(u32(r2_off)!=0xb9005509)die("J128 radio store mismatch");
  if(branch_target(u32(site+28),va(code,site+28),26,0)!=va(code,ve+4))die("fallback epilogue mismatch");
  uint64_t globals=page_target(u32(site),va(code,site));
- size_t refs[]={site+8,site+16,prof,prof+12,prof+24,prof+36};
+ size_t refs[]={site+8,site+16,prof,prof+12,prof+24};
  for(size_t i=0;i<N(refs);i++)if(page_target(u32(refs[i]),va(code,refs[i]))!=globals)die("profile globals mismatch");
  /* Ensure last comparison's x14 load and all tested branch targets stay local. */
  for(size_t i=5;i<=11;i+=2){
@@ -174,18 +175,18 @@ int main(int argc,char **argv) {
   if(run==WORDS){cave=q+4-WORDS*4;break;}
  }
  if(!cave)die("no 48-byte zero executable header padding; no output");
- uint64_t cv=va(text,cave),sv=va(code,site),pv=va(code,prof);
+ uint64_t cv=va(text,cave),sv=va(code,site),pv=va(code,prof+12);
  uint32_t stub[WORDS]={
   0xb94009c9, /* ldr w9,[x14,#8] : AP platform kind */
   0x7100093f, /* cmp w9,#2 */
   0,          /* b.ne original fallback */
-  0xd28008a9, /* mov x9,#69 */
-  0xf2c009c9, /* movk x9,#0x4e,lsl #32 : N69 */
+  0xd2800849, /* mov x9,#66 */
+  0xf2c009c9, /* movk x9,#0x4e,lsl #32 : N66 */
   0xeb09017f, /* cmp x11,x9 */
-  0,          /* b.eq J72s */
-  0xf2cea9c9, /* movk x9,#0x754e,lsl #32 : N69u */
+  0,          /* b.eq J128 */
+  0xf2cda9c9, /* movk x9,#0x6d4e,lsl #32 : N66m */
   0xeb09017f, /* cmp x11,x9 */
-  0,          /* b.eq J72s */
+  0,          /* b.eq J128 */
   0,          /* replay displaced ADRP x9 */
   0           /* b original fallback+4 */
  };
@@ -196,7 +197,7 @@ int main(int argc,char **argv) {
  for(size_t i=0;i<WORDS;i++)put32(cave+i*4,stub[i]);
  put32(site,redirect);
  save(argv[2]);free(b);
- printf("Patched N69AP/N69uAP -> existing J72s profile (product=57, radio=1, vendor=1).\n"
+ printf("Patched N66AP/N66mAP -> existing J128 profile (product=38, radio=2, vendor=1).\n"
         "Selector file +0x%zx; stub +0x%zx; profile +0x%zx.\n"
         "Wrote %s (%zu bytes). No donor or UUID checks.\n",site,cave,prof,argv[2],size);
  if(signature)puts("Output's original code signature is stale; re-sign and update your ramdisk trust setup before loading it.");

@@ -143,17 +143,15 @@ static const Word radio_sig[] = {
 {0xb900591fu,0xffffffffu},
 {0x14000000u,0xfc000000u},
 };
-static const Word j72s_sig[] = {
+static const Word j128_sig[] = {
 {0x90000008u,0x9f00001fu},
-{0x52800729u,0xffffffffu},
+{0x52800429u,0xffffffffu},
 {0x14000000u,0xfc000000u},
 {0x90000008u,0x9f00001fu},
-{0x52800889u,0xffffffffu},
+{0x528004c9u,0xffffffffu},
 {0xb9000909u,0xffffffffu},
 {0x90000008u,0x9f00001fu},
-{0x52800029u,0xffffffffu},
-{0xb9000d09u,0xffffffffu},
-{0x90000008u,0x9f00001fu},
+{0x52800049u,0xffffffffu},
 {0x14000000u,0xfc000000u},
 };
 typedef struct {size_t at;uint32_t word;} Edit;
@@ -218,11 +216,11 @@ static void camera(Image im){
   adr(2,helper+20,release),0xd65f03c0u};
  for(size_t i=0;i<N(stub);i++)edit(cave+i*4,stub[i]);
  for(size_t i=0;i<N(n69_camera_profile);i++)edit(cave+72+i*4,n69_camera_profile[i]);
- static const unsigned char names[12]="N69-N69u";static const unsigned char release_name[8]="iOS 9.3";
+ static const unsigned char names[12]="N66-N66m";static const unsigned char release_name[8]="iOS 9.0";
  for(size_t i=0;i<12;i+=4){uint32_t w=0;for(unsigned j=0;j<4;j++)w|=(uint32_t)names[i+j]<<(j*8);edit(cave+384+i,w);}
  for(size_t i=0;i<8;i+=4){uint32_t w=0;for(unsigned j=0;j<4;j++)w|=(uint32_t)release_name[i+j]<<(j*8);edit(cave+396+i,w);}
  edit(ctx+17*4,branch(cv0+17*4,cv,-1));edit(rel,branch(va(rel),helper,-1)|0x80000000u);
- printf("Camera: N69/N69u SE capability profile; selector +0x%zx, release +0x%zx, payload +0x%zx (404 bytes)\n",ctx+17*4,rel,cave);
+ printf("Camera: N66/N66m 6s Plus capability profile; selector +0x%zx, release +0x%zx, payload +0x%zx (404 bytes)\n",ctx+17*4,rel,cave);
 }
 
 /* The proxy reader uses the archived filename without a type hint. */
@@ -433,9 +431,10 @@ static void nano(Image im){
 }
 static void sleep_patch(Image im){size_t p=match(im,sleep_entry_sig,N(sleep_entry_sig),"Sleep TH1 entry"),t=match(im,sleep_target_sig,N(sleep_target_sig),"Sleep TH1 fallback");edit(p,branch(va(p),va(t),-1));printf("Sleep: TH1 entry +0x%zx -> fallback +0x%zx\n",p,t);}
 static void radio(Image im){
- size_t ctx=match(im,radio_sig,N(radio_sig),"telephony unsupported model"),prof=match(im,j72s_sig,N(j72s_sig),"J72s profile");size_t site=ctx+48;
- if(target(u32(prof+8),va(prof+8))!=va(prof+20))die("J72s profile branch mismatch");
- uint64_t globals=page(u32(site),va(site));size_t refs[]={site+8,site+16,prof,prof+12,prof+24,prof+36};
+ size_t ctx=match(im,radio_sig,N(radio_sig),"telephony unsupported model"),prof=match(im,j128_sig,N(j128_sig),"J128 profile");size_t site=ctx+48;
+ uint64_t r2=target(u32(prof+32),va(prof+32));
+ if(r2<va(im.code)||r2-va(im.code)>=im.code_size||u32(offset(r2,4))!=0xb9000d09u)die("J128 profile branch mismatch");
+ uint64_t globals=page(u32(site),va(site));size_t refs[]={site+8,site+16,prof,prof+12,prof+24};
  for(size_t i=0;i<N(refs);i++)if(page(u32(refs[i]),va(refs[i]))!=globals)die("radio profile globals mismatch");
  size_t cave=0,first=im.code;
  /* Header-to-first-section padding in this image only. Verify every section
@@ -446,13 +445,13 @@ static void radio(Image im){
  }p+=sz;}
  for(size_t q=(im.header_end+3)&~(size_t)3;q+48<=first;q+=4){size_t j=0;for(;j<48;j++)if(b[q+j])break;if(j==48){cave=q;break;}}
  if(!cave)die("no zero telephony executable header padding");
- uint64_t cv=va(cave),sv=va(site),pv=va(prof);int64_t d=((int64_t)globals-(int64_t)((cv+40)&~UINT64_C(4095)))/4096;
+ uint64_t cv=va(cave),sv=va(site),pv=va(prof+12);int64_t d=((int64_t)globals-(int64_t)((cv+40)&~UINT64_C(4095)))/4096;
  if(d<-(1<<20)||d>=(1<<20))die("radio ADRP range");uint32_t v=(uint32_t)d&0x1fffff;
- uint32_t stub[]={0xb94009c9,0x7100093f,0,0xd28008a9,0xf2c009c9,0xeb09017f,0,0xf2cea9c9,0xeb09017f,0,0,0};
+ uint32_t stub[]={0xb94009c9,0x7100093f,0,0xd2800849,0xf2c009c9,0xeb09017f,0,0xf2cda9c9,0xeb09017f,0,0,0};
  stub[2]=branch(cv+8,cv+40,1);stub[6]=branch(cv+24,pv,0);stub[9]=branch(cv+36,pv,0);
  stub[10]=0x90000009u|((v&3)<<29)|((v>>2)<<5);stub[11]=branch(cv+44,sv+4,-1);
  for(size_t i=0;i<N(stub);i++)edit(cave+i*4,stub[i]);edit(site,branch(sv,cv,-1));
- printf("Telephony: N69AP/N69uAP -> J72s product57/radio1/vendor1; fallback +0x%zx, stub +0x%zx\n",site,cave);
+ printf("Telephony: N66AP/N66mAP -> J128 product38/radio2/vendor1; fallback +0x%zx, stub +0x%zx\n",site,cave);
 }
 
 /* The model getter lives in .05. Resolve its model structure from a read-only
@@ -493,12 +492,12 @@ static void rfs_location(Image im,const char *input){
  if(!cave)die("no executable header padding for RFS guard");
  uint64_t cv=va(cave);int64_t d=((int64_t)(model&~UINT64_C(4095))-(int64_t)((cv+8)&~UINT64_C(4095)))/4096;
  if(d<-(1<<20)||d>=(1<<20))die("model ADRP out of range");uint32_t v=(uint32_t)d&0x1fffff;
- uint32_t stub[]={0x7100e41f,0,0,0,0xb9400909,0x7100093f,0,0xf9400108,0xd28008a9,0xf2c009c9,0xeb09011f,0,0xf2cea9c9,0xeb09011f,0,0x52a06200,0,0x52a08200,0};
+ uint32_t stub[]={0x7100e41f,0,0,0,0xb9400909,0x7100093f,0,0xf9400108,0xd2800849,0xf2c009c9,0xeb09011f,0,0xf2cda9c9,0xeb09011f,0,0x52a06200,0,0x52a08200,0};
  stub[1]=branch(cv+4,cv+68,1);stub[2]=0x90000008|((v&3)<<29)|((v>>2)<<5);stub[3]=0x91000108|((uint32_t)(model&4095)<<10);
  stub[6]=branch(cv+24,cv+68,1);stub[11]=branch(cv+44,cv+60,0);stub[14]=branch(cv+56,cv+68,1);
  stub[16]=branch(cv+64,resume,-1);stub[18]=branch(cv+72,resume,-1);
  for(size_t i=0;i<N(stub);i++)edit(cave+i*4,stub[i]);edit(site,branch(va(site),cv,-1));
- printf("RFS: N69/N69u product57 USB location -> 0x03100000; other models retain 0x04100000.\n");
+ printf("RFS: N66/N66m product38 USB location -> 0x03100000; other models retain 0x04100000.\n");
 }
 /* Validate Apple's existing ad-hoc SHA-256 CodeDirectory before modifying it.
  * This updates code-page hashes, not an Apple CMS signature or a trust cache. */
