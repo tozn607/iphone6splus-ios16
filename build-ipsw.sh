@@ -4,7 +4,7 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
 UPDATE_ONLY=0
-AMFI_BYPASS=1
+AMFI_BYPASS=0
 for arg in "$@"; do
     case "$arg" in
         --update|-u) UPDATE_ONLY=1 ;;
@@ -140,9 +140,9 @@ if [[ "$UPDATE_ONLY" -eq 1 ]]; then
 	./bin/Kernel64Patcher work/kernel.patch3 work/kernel.patch4 -e -h
 	if [[ "$AMFI_BYPASS" -eq 1 ]]; then
 		./bin/KPlooshFinder work/kernel.patch4 work/kernel.patch5
-		./bin/kerneldiff2 work/kernel.raw work/kernel.patch5 work/kernel.diff
+		./bin/kerneldiff2 work/kernel.raw work/kernel.patch5 work/kernel.diff >/dev/null
 	else
-		./bin/kerneldiff2 work/kernel.raw work/kernel.patch4 work/kernel.diff
+		./bin/kerneldiff2 work/kernel.raw work/kernel.patch4 work/kernel.diff >/dev/null
 	fi
 	./bin/img4 -i tmp3/kernelcache.release.ipad6f -o tmp1/kernelcache.release.n71 -T krnl -P work/kernel.diff
 
@@ -258,9 +258,9 @@ python3 patchsrc/audioport.py work/kernel.patch2 work/kernel-N71.raw work/kernel
 # Keeping --amfi-bypass in case the trust-cache path needs a fallback.
 if [[ "$AMFI_BYPASS" -eq 1 ]]; then
     ./bin/KPlooshFinder work/kernel.patch4 work/kernel.patch5
-    ./bin/kerneldiff2 work/kernel.raw work/kernel.patch5 work/kernel.diff
+    ./bin/kerneldiff2 work/kernel.raw work/kernel.patch5 work/kernel.diff >/dev/null
 else
-    ./bin/kerneldiff2 work/kernel.raw work/kernel.patch4 work/kernel.diff
+    ./bin/kerneldiff2 work/kernel.raw work/kernel.patch4 work/kernel.diff >/dev/null
 fi
 ./bin/img4 -i tmp3/kernelcache.release.ipad6f -o tmp1/kernelcache.release.n71 -T krnl -P work/kernel.diff
 # Done with that. Can now prep Cryptex
