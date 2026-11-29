@@ -1,8 +1,8 @@
-/* 6s Plus BBUpdater model compatibility patch, iOS 16.1 restore userspace.
+/* 6s BBUpdater model compatibility patch, iOS 16.1 restore userspace.
  * cc -std=c11 -O2 -Wall -Wextra -Wpedantic bbupatch.c -o bbupatch
  * ./bbupatch input-libTelephonyUtilDynamic.dylib output.dylib
  * No donor, UUID gate, fixed file offsets, or runtime addresses.
- * Experimental: N66AP/N66mAP -> existing J128 product/radio/vendor profile (Mav13).
+ * Experimental: N71AP/N71mAP -> existing J128 product/radio/vendor profile (Mav13).
  * Code signature becomes stale; signing/trust is a separate deployment step.
  */
 #define _POSIX_C_SOURCE 200809L
@@ -180,11 +180,11 @@ int main(int argc,char **argv) {
   0xb94009c9, /* ldr w9,[x14,#8] : AP platform kind */
   0x7100093f, /* cmp w9,#2 */
   0,          /* b.ne original fallback */
-  0xd2800849, /* mov x9,#66 */
-  0xf2c009c9, /* movk x9,#0x4e,lsl #32 : N66 */
+  0xd28008e9, /* mov x9,#71 */
+  0xf2c009c9, /* movk x9,#0x4e,lsl #32 : N71 */
   0xeb09017f, /* cmp x11,x9 */
   0,          /* b.eq J128 */
-  0xf2cda9c9, /* movk x9,#0x6d4e,lsl #32 : N66m */
+  0xf2cda9c9, /* movk x9,#0x6d4e,lsl #32 : N71m */
   0xeb09017f, /* cmp x11,x9 */
   0,          /* b.eq J128 */
   0,          /* replay displaced ADRP x9 */
@@ -197,7 +197,7 @@ int main(int argc,char **argv) {
  for(size_t i=0;i<WORDS;i++)put32(cave+i*4,stub[i]);
  put32(site,redirect);
  save(argv[2]);free(b);
- printf("Patched N66AP/N66mAP -> existing J128 profile (product=38, radio=2, vendor=1).\n"
+ printf("Patched N71AP/N71mAP -> existing J128 profile (product=38, radio=2, vendor=1).\n"
         "Selector file +0x%zx; stub +0x%zx; profile +0x%zx.\n"
         "Wrote %s (%zu bytes). No donor or UUID checks.\n",site,cave,prof,argv[2],size);
  if(signature)puts("Output's original code signature is stale; re-sign and update your ramdisk trust setup before loading it.");

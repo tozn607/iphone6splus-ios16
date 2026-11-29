@@ -216,11 +216,11 @@ static void camera(Image im){
   adr(2,helper+20,release),0xd65f03c0u};
  for(size_t i=0;i<N(stub);i++)edit(cave+i*4,stub[i]);
  for(size_t i=0;i<N(n69_camera_profile);i++)edit(cave+72+i*4,n69_camera_profile[i]);
- static const unsigned char names[12]="N66-N66m";static const unsigned char release_name[8]="iOS 9.0";
+ static const unsigned char names[12]="N71-N71m";static const unsigned char release_name[8]="iOS 9.0";
  for(size_t i=0;i<12;i+=4){uint32_t w=0;for(unsigned j=0;j<4;j++)w|=(uint32_t)names[i+j]<<(j*8);edit(cave+384+i,w);}
  for(size_t i=0;i<8;i+=4){uint32_t w=0;for(unsigned j=0;j<4;j++)w|=(uint32_t)release_name[i+j]<<(j*8);edit(cave+396+i,w);}
  edit(ctx+17*4,branch(cv0+17*4,cv,-1));edit(rel,branch(va(rel),helper,-1)|0x80000000u);
- printf("Camera: N66/N66m 6s Plus capability profile; selector +0x%zx, release +0x%zx, payload +0x%zx (404 bytes)\n",ctx+17*4,rel,cave);
+ printf("Camera: N71/N71m 6s capability profile; selector +0x%zx, release +0x%zx, payload +0x%zx (404 bytes)\n",ctx+17*4,rel,cave);
 }
 
 /* The proxy reader uses the archived filename without a type hint. */
@@ -447,11 +447,11 @@ static void radio(Image im){
  if(!cave)die("no zero telephony executable header padding");
  uint64_t cv=va(cave),sv=va(site),pv=va(prof+12);int64_t d=((int64_t)globals-(int64_t)((cv+40)&~UINT64_C(4095)))/4096;
  if(d<-(1<<20)||d>=(1<<20))die("radio ADRP range");uint32_t v=(uint32_t)d&0x1fffff;
- uint32_t stub[]={0xb94009c9,0x7100093f,0,0xd2800849,0xf2c009c9,0xeb09017f,0,0xf2cda9c9,0xeb09017f,0,0,0};
+ uint32_t stub[]={0xb94009c9,0x7100093f,0,0xd28008e9,0xf2c009c9,0xeb09017f,0,0xf2cda9c9,0xeb09017f,0,0,0};
  stub[2]=branch(cv+8,cv+40,1);stub[6]=branch(cv+24,pv,0);stub[9]=branch(cv+36,pv,0);
  stub[10]=0x90000009u|((v&3)<<29)|((v>>2)<<5);stub[11]=branch(cv+44,sv+4,-1);
  for(size_t i=0;i<N(stub);i++)edit(cave+i*4,stub[i]);edit(site,branch(sv,cv,-1));
- printf("Telephony: N66AP/N66mAP -> J128 product38/radio2/vendor1; fallback +0x%zx, stub +0x%zx\n",site,cave);
+ printf("Telephony: N71AP/N71mAP -> J128 product38/radio2/vendor1; fallback +0x%zx, stub +0x%zx\n",site,cave);
 }
 
 /* The model getter lives in .05. Resolve its model structure from a read-only
@@ -492,12 +492,12 @@ static void rfs_location(Image im,const char *input){
  if(!cave)die("no executable header padding for RFS guard");
  uint64_t cv=va(cave);int64_t d=((int64_t)(model&~UINT64_C(4095))-(int64_t)((cv+8)&~UINT64_C(4095)))/4096;
  if(d<-(1<<20)||d>=(1<<20))die("model ADRP out of range");uint32_t v=(uint32_t)d&0x1fffff;
- uint32_t stub[]={0x7100e41f,0,0,0,0xb9400909,0x7100093f,0,0xf9400108,0xd2800849,0xf2c009c9,0xeb09011f,0,0xf2cda9c9,0xeb09011f,0,0x52a06200,0,0x52a08200,0};
+ uint32_t stub[]={0x7100e41f,0,0,0,0xb9400909,0x7100093f,0,0xf9400108,0xd28008e9,0xf2c009c9,0xeb09011f,0,0xf2cda9c9,0xeb09011f,0,0x52a06200,0,0x52a08200,0};
  stub[1]=branch(cv+4,cv+68,1);stub[2]=0x90000008|((v&3)<<29)|((v>>2)<<5);stub[3]=0x91000108|((uint32_t)(model&4095)<<10);
  stub[6]=branch(cv+24,cv+68,1);stub[11]=branch(cv+44,cv+60,0);stub[14]=branch(cv+56,cv+68,1);
  stub[16]=branch(cv+64,resume,-1);stub[18]=branch(cv+72,resume,-1);
  for(size_t i=0;i<N(stub);i++)edit(cave+i*4,stub[i]);edit(site,branch(va(site),cv,-1));
- printf("RFS: N66/N66m product38 USB location -> 0x03100000; other models retain 0x04100000.\n");
+ printf("RFS: N71/N71m product38 USB location -> 0x03100000; other models retain 0x04100000.\n");
 }
 /* Validate Apple's existing ad-hoc SHA-256 CodeDirectory before modifying it.
  * This updates code-page hashes, not an Apple CMS signature or a trust cache. */
