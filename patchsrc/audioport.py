@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """audioport - reclaim two unused iPad audio drivers in the iPad 5 iOS 16.1
-kernel for the iPhone 6s Plus (N66) codec (AppleCS42L71Audio) and amp
-(AppleCS35L19Amp) drivers transplanted from the 6s Plus iOS 15.8.8 kernel.
+kernel for the iPhone 6s (N71) codec (AppleCS42L71Audio) and amp
+(AppleCS35L19Amp) drivers transplanted from the 6s iOS 15.8.8 kernel.
 
 Usage:
-    python3 patchsrc/audioport.py <dst_kernel_after_kextport> <n66_15_kernel> \
+    python3 patchsrc/audioport.py <dst_kernel_after_kextport> <n71_15_kernel> \
         <output> [--profiles audioport-profiles.json.gz] [--only cs42l71]
 
 stdlib-only; runs with macOS /usr/bin/python3 (3.9+).
@@ -1065,7 +1065,7 @@ def main(argv):
     # also accept a hash of the Mach-O extent only.
     require(sha256(donor) == expected['donor_sha256'] or
             macho_sha256(donor) == expected['donor_macho_sha256'],
-            'Donor kernel does not match the profiled 6s Plus 15.8.8 kernel')
+            'Donor kernel does not match the profiled 6s 15.8.8 kernel')
     if sha256(dst) != expected['target_sha256']:
         # The profiled target is the pre-kextport ipad6f kernel; the pipeline
         # feeds us the kextport output, which legitimately differs.
