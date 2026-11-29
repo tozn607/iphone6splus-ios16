@@ -51,7 +51,7 @@ static int cmp_hash(const void *a,const void *b){return memcmp(a,b,20);}
 
 int main(int argc,char **argv){
  if(argc<2){fprintf(stderr,"usage: %s <target> [-f FLAGS] [-c CATEGORY] [-H hexfile | -m tcfile]...\n",argv[0]);return 2;}
- const char *target=NULL;uint8_t add_flags=1,add_cat=0;
+ const char *target=NULL;uint8_t add_flags=0,add_cat=0;
  const char **hex_files=calloc((size_t)argc,sizeof(char *));
  const char **tc_files=calloc((size_t)argc,sizeof(char *));
  if(!hex_files||!tc_files)die("out of memory");

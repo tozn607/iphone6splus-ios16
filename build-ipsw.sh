@@ -4,13 +4,14 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
 UPDATE_ONLY=0
-AMFI_BYPASS=0
+AMFI_BYPASS=1
 for arg in "$@"; do
     case "$arg" in
         --update|-u) UPDATE_ONLY=1 ;;
         --amfi-bypass) AMFI_BYPASS=1 ;;
+        --no-amfi-bypass) AMFI_BYPASS=0 ;;
         *)
-            echo "Usage: $0 [--update|-u] [--amfi-bypass]" >&2
+            echo "Usage: $0 [--update|-u] [--amfi-bypass|--no-amfi-bypass]" >&2
             exit 2
             ;;
     esac
@@ -152,18 +153,18 @@ if [[ "$UPDATE_ONLY" -eq 1 ]]; then
 	rm -rf tmp3
 	./bin/apfs-tool work/ramdisk.raw extract usr/lib/libTelephonyUtilDynamic.dylib work/libTelephonyUtilDynamic.dylib
 	./bin/bbupdaterpatch work/libTelephonyUtilDynamic.dylib work/libTelephonyUtilDynamic.patch
-	./bin/ldid -S work/libTelephonyUtilDynamic.patch
+	./bin/ldid -Cadhoc -Icom.apple.libTelephonyUtilDynamic -S work/libTelephonyUtilDynamic.patch
 	./bin/apfs-tool work/ramdisk.raw rm usr/lib/libTelephonyUtilDynamic.dylib
 	./bin/apfs-tool work/ramdisk.raw add work/libTelephonyUtilDynamic.patch usr/lib/libTelephonyUtilDynamic.dylib
 	./bin/apfs-tool work/ramdisk.raw chmod 755 usr/lib/libTelephonyUtilDynamic.dylib
 	./bin/apfs-tool work/ramdisk.raw extract usr/local/bin/restored_external work/restored_external
 	./bin/restored_external64_patcher work/restored_external work/restored_patch
 	./bin/ldid -e work/restored_external > work/ents.plist
-	./bin/ldid -Swork/ents.plist work/restored_patch
+	./bin/ldid -Cadhoc -Icom.apple.restored_external -Swork/ents.plist work/restored_patch
 	./bin/apfs-tool work/ramdisk.raw rm usr/local/bin/restored_external
 	./bin/apfs-tool work/ramdisk.raw add work/restored_patch usr/local/bin/restored_external
 	./bin/apfs-tool work/ramdisk.raw chmod 755 usr/local/bin/restored_external
-	./bin/trustcache append -f 1 work/rdsk.trustcache.raw work/libTelephonyUtilDynamic.patch work/restored_patch
+	./bin/trustcache append work/rdsk.trustcache.raw work/libTelephonyUtilDynamic.patch work/restored_patch
 	./bin/img4 -i work/rdsk.trustcache.raw -o tmp1/Firmware/098-68700-067.dmg.trustcache -A -T rtsc
 	./bin/img4 -i work/ramdisk.raw -o tmp1/098-68700-067.dmg -A -T rdsk
 
@@ -228,14 +229,14 @@ done
 
 ./bin/ldid -e rootfs16/System/Library/DriverExtensions/com.apple.DriverKit-AppleBCMWLAN.dext/com.apple.DriverKit-AppleBCMWLAN > work/ents.plist
 ./bin/wlanhax rootfs16/System/Library/DriverExtensions/com.apple.DriverKit-AppleBCMWLAN.dext/com.apple.DriverKit-AppleBCMWLAN work/dext.patch
-./bin/ldid -Swork/ents.plist work/dext.patch
+./bin/ldid -Cadhoc -Icom.apple.DriverKit-AppleBCMWLAN -Swork/ents.plist work/dext.patch
 sudo cp -v work/dext.patch rootfs16/System/Library/DriverExtensions/com.apple.DriverKit-AppleBCMWLAN.dext/com.apple.DriverKit-AppleBCMWLAN
 sudo chmod 755 rootfs16/System/Library/DriverExtensions/com.apple.DriverKit-AppleBCMWLAN.dext/com.apple.DriverKit-AppleBCMWLAN
 sudo chown root:wheel rootfs16/System/Library/DriverExtensions/com.apple.DriverKit-AppleBCMWLAN.dext/com.apple.DriverKit-AppleBCMWLAN
 # Backboardd patches
 ./bin/backboarddpatcher rootfs16/usr/libexec/backboardd work/backboardd.patch
 ./bin/ldid -e rootfs16/usr/libexec/backboardd > work/ents.plist
-./bin/ldid -Swork/ents.plist work/backboardd.patch
+./bin/ldid -Cadhoc -Icom.apple.backboardd -Swork/ents.plist work/backboardd.patch
 sudo cp -v work/backboardd.patch rootfs16/usr/libexec/backboardd
 sudo chmod 755 rootfs16/usr/libexec/backboardd
 sudo chown root:wheel rootfs16/usr/libexec/backboardd
@@ -361,11 +362,11 @@ sort -u -o work/trust_macho.list work/trust_macho.list
 # Chunked append — keep each invocation well under ARG_MAX on a worst-case
 # N71/N71m sweep from the 6s 15 rootfs.
 if [[ -s work/trust_macho.list ]]; then
-    xargs -n 50 sudo ./bin/trustcache append -f 1 work/trustcache.raw < work/trust_macho.list
+    xargs -n 50 sudo ./bin/trustcache append work/trustcache.raw < work/trust_macho.list
 fi
 
 # dyld subcache CDHashes (produced above via dscpatch -H).
-./bin/tcrawappend work/trustcache.raw -f 1 \
+./bin/tcrawappend work/trustcache.raw -f 0 \
     -H work/dyld05.cdhash \
     -H work/dyld09.cdhash \
     -H work/dyld11.cdhash \
@@ -386,7 +387,7 @@ rm -rf tmp3
 # bbupdate fix
 ./bin/apfs-tool work/ramdisk.raw extract usr/lib/libTelephonyUtilDynamic.dylib work/libTelephonyUtilDynamic.dylib
 ./bin/bbupdaterpatch work/libTelephonyUtilDynamic.dylib work/libTelephonyUtilDynamic.patch
-./bin/ldid -S work/libTelephonyUtilDynamic.patch
+./bin/ldid -Cadhoc -Icom.apple.libTelephonyUtilDynamic -S work/libTelephonyUtilDynamic.patch
 ./bin/apfs-tool work/ramdisk.raw rm usr/lib/libTelephonyUtilDynamic.dylib 
 ./bin/apfs-tool work/ramdisk.raw add work/libTelephonyUtilDynamic.patch usr/lib/libTelephonyUtilDynamic.dylib 
 ./bin/apfs-tool work/ramdisk.raw chmod 755 usr/lib/libTelephonyUtilDynamic.dylib 
@@ -394,11 +395,11 @@ rm -rf tmp3
 ./bin/apfs-tool work/ramdisk.raw extract usr/local/bin/restored_external work/restored_external
 ./bin/restored_external64_patcher work/restored_external work/restored_patch
 ./bin/ldid -e work/restored_external > work/ents.plist
-./bin/ldid -Swork/ents.plist work/restored_patch
+./bin/ldid -Cadhoc -Icom.apple.restored_external -Swork/ents.plist work/restored_patch
 ./bin/apfs-tool work/ramdisk.raw rm usr/local/bin/restored_external
 ./bin/apfs-tool work/ramdisk.raw add work/restored_patch usr/local/bin/restored_external
 ./bin/apfs-tool work/ramdisk.raw chmod 755 usr/local/bin/restored_external
-./bin/trustcache append -f 1 work/rdsk.trustcache.raw work/libTelephonyUtilDynamic.patch work/restored_patch
+./bin/trustcache append work/rdsk.trustcache.raw work/libTelephonyUtilDynamic.patch work/restored_patch
 ./bin/img4 -i work/rdsk.trustcache.raw -o tmp1/Firmware/098-68700-067.dmg.trustcache -A -T rtsc
 ./bin/img4 -i work/ramdisk.raw -o tmp1/098-68700-067.dmg -A -T rdsk
 # Finish up!
